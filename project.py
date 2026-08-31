@@ -1,7 +1,4 @@
-# ============================================================
-# MENTAL HEALTH RISK PREDICTION
-# STEP 1: FULL EDA  →  STEP 2: LOGISTIC REGRESSION + CHARTS
-# ============================================================
+
 
 import pandas as pd
 import numpy as np
@@ -21,9 +18,6 @@ palette    = ["#4CAF50", "#FFC107", "#F44336"]
 risk_map   = {0: "Low", 1: "Medium", 2: "High"}
 risk_order = ['Low', 'Medium', 'High']
 
-# ╔══════════════════════════════════════════════════════════╗
-# ║               STEP 1 — EXPLORATORY DATA ANALYSIS        ║
-# ╚══════════════════════════════════════════════════════════╝
 
 df = pd.read_csv("mental_health_risk_dataset.csv")
 df['risk_label'] = df['mental_health_risk'].map(risk_map)
@@ -33,7 +27,7 @@ print("         STEP 1 — EXPLORATORY DATA ANALYSIS (EDA)")
 print("=" * 60)
 
 # ── EDA 1: Basic Dataset Info ─────────────────────────────
-print("\n📋 BASIC DATASET INFO")
+print("\n BASIC DATASET INFO")
 print(f"   Rows        : {df.shape[0]:,}")
 print(f"   Columns     : {df.shape[1]}")
 print(f"   Num Features: {df.select_dtypes(include=['int64','float64']).shape[1]}")
@@ -42,28 +36,28 @@ print()
 print(df.info())
 
 # ── EDA 2: Missing Values ────────────────────────────────
-print("\n\n🔍 MISSING VALUES")
+print("\n\n🔍MISSING VALUES")
 missing = df.isnull().sum()
-print(missing[missing > 0] if missing.any() else "   ✅ No missing values found!")
+print(missing[missing > 0] if missing.any() else "    No missing values found!")
 
 # ── EDA 3: Duplicate Rows ────────────────────────────────
 dupes = df.duplicated().sum()
-print(f"\n🔁 DUPLICATE ROWS: {dupes}")
-print("   ✅ No duplicates!" if dupes == 0 else f"   ⚠️  {dupes} duplicates found!")
+print(f"\n DUPLICATE ROWS: {dupes}")
+print("    No duplicates!" if dupes == 0 else f"     {dupes} duplicates found!")
 
 # ── EDA 4: Statistical Summary ───────────────────────────
-print("\n📊 STATISTICAL SUMMARY (Numerical Columns)")
+print("\n STATISTICAL SUMMARY (Numerical Columns)")
 print(df.describe().round(2).to_string())
 
 # ── EDA 5: Skewness ──────────────────────────────────────
-print("\n📐 SKEWNESS OF NUMERICAL COLUMNS")
+print("\n SKEWNESS OF NUMERICAL COLUMNS")
 skew = df.select_dtypes(include=['int64','float64']).skew().sort_values(ascending=False)
 for col, val in skew.items():
-    flag = "⚠️  Highly Skewed" if abs(val) > 1 else ("~  Moderate" if abs(val) > 0.5 else "✅ Normal")
+    flag = "  Highly Skewed" if abs(val) > 1 else ("~  Moderate" if abs(val) > 0.5 else "✅ Normal")
     print(f"   {col:<40} {val:>7.3f}  {flag}")
 
 # ── EDA 6: Categorical Value Counts ─────────────────────
-print("\n🗂️  CATEGORICAL COLUMN VALUE COUNTS")
+print("\n  CATEGORICAL COLUMN VALUE COUNTS")
 cat_cols = df.select_dtypes(include=['object','str']).columns
 for col in cat_cols:
     print(f"\n   [{col}]")
@@ -71,34 +65,34 @@ for col in cat_cols:
         print(f"      {val:<25} {cnt:>6,}  ({cnt/len(df)*100:.1f}%)")
 
 # ── EDA 7: Target Distribution ───────────────────────────
-print("\n🎯 TARGET — mental_health_risk")
+print("\n TARGET — mental_health_risk")
 for k, v in df['mental_health_risk'].value_counts().sort_index().items():
     print(f"   {risk_map[k]:8s} ({k}): {v:>6,}  ({v/len(df)*100:.1f}%)")
 
 # ── EDA 8: Outlier Detection (IQR) ──────────────────────
-print("\n📦 OUTLIER DETECTION (IQR Method)")
+print("\n OUTLIER DETECTION (IQR Method)")
 num_cols = df.select_dtypes(include=['int64','float64']).columns.drop('mental_health_risk')
 for col in num_cols:
     Q1, Q3 = df[col].quantile(0.25), df[col].quantile(0.75)
     IQR = Q3 - Q1
     outliers = ((df[col] < Q1 - 1.5*IQR) | (df[col] > Q3 + 1.5*IQR)).sum()
     if outliers > 0:
-        print(f"   ⚠️  {col:<40} {outliers:>5,} outliers")
+        print(f"     {col:<40} {outliers:>5,} outliers")
     else:
-        print(f"   ✅ {col:<40}     0 outliers")
+        print(f"    {col:<40}     0 outliers")
 
 # ── EDA 9: Correlation with Target ──────────────────────
-print("\n📈 CORRELATION WITH TARGET (mental_health_risk)")
+print("\n CORRELATION WITH TARGET (mental_health_risk)")
 corr_target = df.select_dtypes(include=['int64','float64']).corr()['mental_health_risk'].drop('mental_health_risk').sort_values(ascending=False)
 for col, val in corr_target.items():
-    bar = "█" * int(abs(val) * 30)
+    bar = "" * int(abs(val) * 30)
     print(f"   {col:<40} {val:>6.3f}  {bar}")
 
-print("\n✅ EDA COMPLETE — Starting Visualizations...\n")
+print("\n EDA COMPLETE — Starting Visualizations...\n")
 
-# ══════════════════════════════════════════════════════════
+
 # EDA CHART 1 — Dataset Shape Overview
-# ══════════════════════════════════════════════════════════
+
 fig, axes = plt.subplots(1, 3, figsize=(14, 5))
 fig.suptitle("EDA — Dataset Overview", fontsize=15, fontweight='bold')
 
@@ -132,9 +126,7 @@ plt.savefig("eda1_dataset_overview.png", dpi=150)
 plt.show()
 print("EDA Chart 1 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 2 — Statistical Summary (Box Plots)
-# ══════════════════════════════════════════════════════════
 score_cols = ['anxiety_score','depression_score','stress_level',
               'work_stress_level','financial_stress_level','social_support_score']
 
@@ -154,9 +146,7 @@ plt.savefig("eda2_boxplots_scores.png", dpi=150)
 plt.show()
 print("EDA Chart 2 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 3 — Histograms (All Numerical Columns)
-# ══════════════════════════════════════════════════════════
 hist_cols = ['age','sleep_hours','physical_activity_hours_per_week',
              'screen_time_hours_per_day','working_hours_per_week','mood_swings_frequency']
 
@@ -175,9 +165,7 @@ plt.savefig("eda3_histograms.png", dpi=150)
 plt.show()
 print("EDA Chart 3 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 4 — Skewness Bar Chart
-# ══════════════════════════════════════════════════════════
 skew_vals = df.select_dtypes(include=['int64','float64']).skew().drop('mental_health_risk').sort_values()
 skew_colors = ['#F44336' if abs(v) > 0.5 else '#4CAF50' for v in skew_vals]
 
@@ -195,9 +183,7 @@ plt.savefig("eda4_skewness.png", dpi=150)
 plt.show()
 print("EDA Chart 4 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 5 — Correlation Heatmap
-# ══════════════════════════════════════════════════════════
 corr = df.select_dtypes(include=['int64','float64']).corr()
 
 fig, ax = plt.subplots(figsize=(14, 11))
@@ -218,9 +204,7 @@ plt.savefig("eda5_correlation_heatmap.png", dpi=150)
 plt.show()
 print("EDA Chart 5 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 6 — Correlation with Target (Bar)
-# ══════════════════════════════════════════════════════════
 corr_t = df.select_dtypes(include=['int64','float64']).corr()['mental_health_risk'].drop('mental_health_risk').sort_values()
 bar_colors = ['#F44336' if v > 0 else '#2196F3' for v in corr_t]
 
@@ -235,9 +219,7 @@ plt.savefig("eda6_target_correlation.png", dpi=150)
 plt.show()
 print("EDA Chart 6 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 7 — Categorical Column Counts
-# ══════════════════════════════════════════════════════════
 fig, axes = plt.subplots(2, 2, figsize=(13, 9))
 fig.suptitle("EDA — Categorical Feature Distributions", fontsize=14, fontweight='bold')
 
@@ -257,9 +239,7 @@ plt.savefig("eda7_categorical_counts.png", dpi=150)
 plt.show()
 print("EDA Chart 7 saved")
 
-# ══════════════════════════════════════════════════════════
 # EDA CHART 8 — Outlier Count per Column
-# ══════════════════════════════════════════════════════════
 outlier_counts = {}
 for col in num_cols:
     Q1, Q3 = df[col].quantile(0.25), df[col].quantile(0.75)
@@ -279,16 +259,14 @@ plt.savefig("eda8_outliers.png", dpi=150)
 plt.show()
 print("EDA Chart 8 saved")
 
-print("\n✅ ALL 8 EDA CHARTS DONE")
+print("\n ALL 8 EDA CHARTS DONE")
 print("=" * 60)
 print("         STEP 2 — MODEL BUILDING (LOGISTIC REGRESSION)")
 print("=" * 60)
 
-# ╔══════════════════════════════════════════════════════════╗
-# ║           STEP 2 — LOGISTIC REGRESSION + CHARTS         ║
-# ╚══════════════════════════════════════════════════════════╝
+#           STEP 2 — LOGISTIC REGRESSION + CHARTS         
 
-# ── Encoding ─────────────────────────────────────────────
+# Encoding
 df_encoded = df.copy()
 for col in df_encoded.select_dtypes(include=['object','str']).columns:
     le = LabelEncoder()
@@ -309,9 +287,9 @@ lr.fit(X_train_scaled, y_train)
 lr_pred = lr.predict(X_test_scaled)
 lr_acc  = accuracy_score(y_test, lr_pred)
 lr_r2   = r2_score(y_test, lr_pred)
-print(f"\n✅ Model Trained | Accuracy: {lr_acc*100:.2f}% | R2: {lr_r2:.4f}\n")
+print(f"\n Model Trained | Accuracy: {lr_acc*100:.2f}% | R2: {lr_r2:.4f}\n")
 
-# ── Model Chart 1 — Risk Distribution Bar ────────────────
+# Model Chart 1 — Risk Distribution Bar 
 counts = df['mental_health_risk'].value_counts().sort_index()
 labels = ['Low Risk','Medium Risk','High Risk']
 
@@ -328,7 +306,7 @@ plt.tight_layout()
 plt.savefig("model1_risk_distribution.png", dpi=150)
 plt.show()
 
-# ── Model Chart 2 — Stress Anxiety Depression by Risk ────
+# Model Chart 2 — Stress Anxiety Depression by Risk
 group_avg = df.groupby('risk_label')[['stress_level','anxiety_score','depression_score']].mean().loc[risk_order]
 x = np.arange(3); width = 0.25
 
@@ -346,7 +324,7 @@ plt.tight_layout()
 plt.savefig("model2_stress_anxiety_depression.png", dpi=150)
 plt.show()
 
-# ── Model Chart 3 — Sleep Box Plot ───────────────────────
+# ── Model Chart 3 — Sleep Box Plot
 fig, ax = plt.subplots(figsize=(8, 5))
 bp = ax.boxplot([df[df['risk_label']==r]['sleep_hours'].values for r in risk_order],
                 patch_artist=True, labels=['Low Risk','Medium Risk','High Risk'], widths=0.4)
@@ -359,7 +337,7 @@ plt.tight_layout()
 plt.savefig("model3_sleep_boxplot.png", dpi=150)
 plt.show()
 
-# ── Model Chart 4 — Gender vs Risk ───────────────────────
+#  Model Chart 4 — Gender vs Risk 
 gender_risk = df.groupby(['gender','risk_label']).size().unstack(fill_value=0)[risk_order]
 fig, ax = plt.subplots(figsize=(8, 5))
 gender_risk.plot(kind='bar', ax=ax, color=palette, edgecolor='white')
@@ -372,7 +350,7 @@ plt.tight_layout()
 plt.savefig("model4_gender_vs_risk.png", dpi=150)
 plt.show()
 
-# ── Model Chart 5 — Education vs Risk ────────────────────
+#  Model Chart 5 — Education vs Risk
 edu_pct = df.groupby(['education_level','risk_label']).size().unstack(fill_value=0)[risk_order]
 edu_pct = edu_pct.div(edu_pct.sum(axis=1), axis=0) * 100
 fig, ax = plt.subplots(figsize=(10, 5))
@@ -386,7 +364,7 @@ plt.tight_layout()
 plt.savefig("model5_education_vs_risk.png", dpi=150)
 plt.show()
 
-# ── Model Chart 6 — Physical Activity ────────────────────
+# ─Model Chart 6 — Physical Activity 
 act_avg = df.groupby('risk_label')['physical_activity_hours_per_week'].mean().loc[risk_order]
 fig, ax = plt.subplots(figsize=(7, 5))
 bars = ax.bar(['Low Risk','Medium Risk','High Risk'], act_avg.values, color=palette, width=0.5, edgecolor='white')
@@ -400,7 +378,7 @@ plt.tight_layout()
 plt.savefig("model6_activity_vs_risk.png", dpi=150)
 plt.show()
 
-# ── Model Chart 7 — Feature Importance ───────────────────
+# Model Chart 7 — Feature Importance 
 rename = {
     'anxiety_score':'Anxiety Score','depression_score':'Depression Score',
     'stress_level':'Stress Level','sleep_hours':'Sleep Hours',
@@ -429,7 +407,7 @@ plt.tight_layout()
 plt.savefig("model7_feature_importance.png", dpi=150)
 plt.show()
 
-# ── Model Chart 8 — Confusion Matrix ─────────────────────
+# Model Chart 8 — Confusion Matrix
 cm   = confusion_matrix(y_test, lr_pred)
 disp = ConfusionMatrixDisplay(cm, display_labels=["Low","Medium","High"])
 fig, ax = plt.subplots(figsize=(7, 6))
@@ -439,7 +417,7 @@ plt.tight_layout()
 plt.savefig("model8_confusion_matrix.png", dpi=150)
 plt.show()
 
-# ── Final Results ─────────────────────────────────────────
+# Final Results 
 print("\n" + "=" * 60)
 print("  FINAL MODEL RESULTS")
 print("=" * 60)
@@ -447,4 +425,4 @@ print(f"  Accuracy : {lr_acc*100:.2f}%")
 print(f"  R2 Score : {lr_r2:.4f}")
 print()
 print(classification_report(y_test, lr_pred, target_names=["Low","Medium","High"]))
-print("✅ All 16 Charts Saved (8 EDA + 8 Model) — Project Complete!")
+print("All 16 Charts Saved (8 EDA + 8 Model) — Project Complete!")
