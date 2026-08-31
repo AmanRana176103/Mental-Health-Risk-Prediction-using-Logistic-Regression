@@ -26,7 +26,7 @@ print("=" * 60)
 print("         STEP 1 — EXPLORATORY DATA ANALYSIS (EDA)")
 print("=" * 60)
 
-# ── EDA 1: Basic Dataset Info ─────────────────────────────
+#  EDA 1: Basic Dataset Info
 print("\n BASIC DATASET INFO")
 print(f"   Rows        : {df.shape[0]:,}")
 print(f"   Columns     : {df.shape[1]}")
@@ -35,28 +35,28 @@ print(f"   Cat Features: {df.select_dtypes(include=['object','str']).shape[1]}")
 print()
 print(df.info())
 
-# ── EDA 2: Missing Values ────────────────────────────────
+# EDA 2: Missing Values 
 print("\n\n🔍MISSING VALUES")
 missing = df.isnull().sum()
 print(missing[missing > 0] if missing.any() else "    No missing values found!")
 
-# ── EDA 3: Duplicate Rows ────────────────────────────────
+# EDA 3: Duplicate Rows
 dupes = df.duplicated().sum()
 print(f"\n DUPLICATE ROWS: {dupes}")
-print("    No duplicates!" if dupes == 0 else f"     {dupes} duplicates found!")
+print(" No duplicates!" if dupes == 0 else f"     {dupes} duplicates found!")
 
-# ── EDA 4: Statistical Summary ───────────────────────────
+#  EDA 4: Statistical Summary
 print("\n STATISTICAL SUMMARY (Numerical Columns)")
 print(df.describe().round(2).to_string())
 
-# ── EDA 5: Skewness ──────────────────────────────────────
+# EDA 5: Skewness 
 print("\n SKEWNESS OF NUMERICAL COLUMNS")
 skew = df.select_dtypes(include=['int64','float64']).skew().sort_values(ascending=False)
 for col, val in skew.items():
     flag = "  Highly Skewed" if abs(val) > 1 else ("~  Moderate" if abs(val) > 0.5 else "✅ Normal")
     print(f"   {col:<40} {val:>7.3f}  {flag}")
 
-# ── EDA 6: Categorical Value Counts ─────────────────────
+#  EDA 6: Categorical Value Counts 
 print("\n  CATEGORICAL COLUMN VALUE COUNTS")
 cat_cols = df.select_dtypes(include=['object','str']).columns
 for col in cat_cols:
@@ -64,12 +64,12 @@ for col in cat_cols:
     for val, cnt in df[col].value_counts().items():
         print(f"      {val:<25} {cnt:>6,}  ({cnt/len(df)*100:.1f}%)")
 
-# ── EDA 7: Target Distribution ───────────────────────────
+# EDA 7: Target Distribution 
 print("\n TARGET — mental_health_risk")
 for k, v in df['mental_health_risk'].value_counts().sort_index().items():
     print(f"   {risk_map[k]:8s} ({k}): {v:>6,}  ({v/len(df)*100:.1f}%)")
 
-# ── EDA 8: Outlier Detection (IQR) ──────────────────────
+# EDA 8: Outlier Detection (IQR)
 print("\n OUTLIER DETECTION (IQR Method)")
 num_cols = df.select_dtypes(include=['int64','float64']).columns.drop('mental_health_risk')
 for col in num_cols:
@@ -81,7 +81,7 @@ for col in num_cols:
     else:
         print(f"    {col:<40}     0 outliers")
 
-# ── EDA 9: Correlation with Target ──────────────────────
+# EDA 9: Correlation with Target
 print("\n CORRELATION WITH TARGET (mental_health_risk)")
 corr_target = df.select_dtypes(include=['int64','float64']).corr()['mental_health_risk'].drop('mental_health_risk').sort_values(ascending=False)
 for col, val in corr_target.items():
