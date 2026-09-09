@@ -53,7 +53,7 @@ print(df.describe().round(2).to_string())
 print("\n SKEWNESS OF NUMERICAL COLUMNS")
 skew = df.select_dtypes(include=['int64','float64']).skew().sort_values(ascending=False)
 for col, val in skew.items():
-    flag = "  Highly Skewed" if abs(val) > 1 else ("~  Moderate" if abs(val) > 0.5 else "✅ Normal")
+    flag = "  Highly Skewed" if abs(val) > 1 else ("~  Moderate" if abs(val) > 0.5 else " Normal")
     print(f"   {col:<40} {val:>7.3f}  {flag}")
 
 #  EDA 6: Categorical Value Counts 
